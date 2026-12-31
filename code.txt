@@ -1,0 +1,34 @@
+// ESP32 Room Weather Station
+// BME280 + OLED SSD1306
+// BME280: VIN-3.3V GND-GND SDA-GPIO21 SCL-GPIO22
+// OLED: VCC-3.3V GND-GND SDA-GPIO21 SCL-GPIO22
+
+#include <Wire.h>
+#include <Adafruit_BME280.h>
+#include <Adafruit_SSD1306.h>
+
+Adafruit_BME280 bme;
+Adafruit_SSD1306 display(128, 64, &Wire, -1);
+
+void setup() {
+  Serial.begin(115200);
+  Wire.begin(21, 22);
+  display.begin(SSD1306_SWITCHCAPVCC, 0x3C);
+  if (!bme.begin(0x76)) bme.begin(0x77);
+}
+
+void loop() {
+  float t = bme.readTemperature();
+  float h = bme.readHumidity();
+  float p = bme.readPressure() / 100.0F;
+  display.clearDisplay();
+  display.setTextSize(1);
+  display.setTextColor(SSD1306_WHITE);
+  display.setCursor(0,0);
+  display.println("Room Weather");
+  display.print("Temp: "); display.print(t,1); display.println(" C");
+  display.print("Hum : "); display.print(h,1); display.println(" %");
+  display.print("Pres: "); display.print(p,1); display.println(" hPa");
+  display.display();
+  delay(2000);
+}
